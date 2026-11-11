@@ -1,11 +1,17 @@
 package br.com.casaemordem;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ListView;
+import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +23,7 @@ import br.com.casaemordem.ui.TarefaAdapter;
 import br.com.casaemordem.util.Datas;
 
 /** Painel do dia: lista as tarefas pendentes ou atrasadas e recebe o check-in. */
-public class MainActivity extends Activity {
-    public static final int REQUISICAO_TAREFA = 101;
+public class MainActivity extends AppCompatActivity implements TarefaAdapter.Ouvinte {
 
     private TarefaDao dao;
     private TarefaAdapter adapter;
@@ -27,6 +32,19 @@ public class MainActivity extends Activity {
     private TextView resumoDoDia;
     private TextView dicaDoDia;
     private TextView contadorConcluidas;
+    private View listaVazia;
+    private RecyclerView lista;
+
+    /** Recebe o resultado do formulário sem precisar de onActivityResult. */
+    private final ActivityResultLauncher<Intent> formulario = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                if (resultado.getResultCode() == RESULT_OK && resultado.getData() != null) {
+                    String mensagem = resultado.getData()
+                            .getStringExtra(NewTaskActivity.EXTRA_MENSAGEM);
+                    if (mensagem != null) avisar(mensagem);
+                }
+                carregar();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,19 +55,19 @@ public class MainActivity extends Activity {
         resumoDoDia = findViewById(R.id.todaySummary);
         dicaDoDia = findViewById(R.id.todayHint);
         contadorConcluidas = findViewById(R.id.completedCount);
+        listaVazia = findViewById(R.id.emptyView);
 
-        TextView dataDeHoje = findViewById(R.id.todayDate);
-        dataDeHoje.setText(Datas.formatarDiaPorExtenso(System.currentTimeMillis()));
+        ((TextView) findViewById(R.id.todayDate))
+                .setText(Datas.formatarDiaPorExtenso(System.currentTimeMillis()));
 
-        adapter = new TarefaAdapter(this, tarefasDoDia, true, this::alternarConclusao);
-        ListView lista = findViewById(R.id.taskList);
+        adapter = new TarefaAdapter(tarefasDoDia, true, this);
+        lista = findViewById(R.id.taskList);
+        lista.setLayoutManager(new LinearLayoutManager(this));
         lista.setAdapter(adapter);
-        lista.setEmptyView(findViewById(R.id.emptyView));
-        lista.setOnItemClickListener((pai, view, posicao, id) ->
-                abrirEdicao(adapter.getItem(posicao).getId()));
 
-        findViewById(R.id.addTaskButton).setOnClickListener(view -> abrirCadastro());
-        Navegacao.configurar(this, Navegacao.ABA_HOJE);
+        findViewById(R.id.addTaskButton).setOnClickListener(view ->
+                formulario.launch(new Intent(this, NewTaskActivity.class)));
+        Navegacao.configurar(this, R.id.navToday);
     }
 
     @Override
@@ -63,6 +81,10 @@ public class MainActivity extends Activity {
         tarefasDoDia.clear();
         tarefasDoDia.addAll(dao.listarDoDia());
         adapter.notifyDataSetChanged();
+
+        boolean vazia = tarefasDoDia.isEmpty();
+        listaVazia.setVisibility(vazia ? View.VISIBLE : View.GONE);
+        lista.setVisibility(vazia ? View.GONE : View.VISIBLE);
         atualizarResumo();
     }
 
@@ -72,20 +94,22 @@ public class MainActivity extends Activity {
         int concluidas = total - pendentes;
 
         if (total == 0) {
-            resumoDoDia.setText("Nada pendente\npor aqui");
-            dicaDoDia.setText("Cadastre uma tarefa para começar a organizar a casa.");
+            resumoDoDia.setText(R.string.painel_nada_pendente);
+            dicaDoDia.setText(R.string.painel_dica_vazio);
         } else if (pendentes == 0) {
-            resumoDoDia.setText("Tudo em ordem\npor hoje");
-            dicaDoDia.setText("Você concluiu todas as tarefas do dia. Bom descanso!");
+            resumoDoDia.setText(R.string.painel_tudo_feito);
+            dicaDoDia.setText(R.string.painel_dica_tudo_feito);
         } else {
-            resumoDoDia.setText(pendentes + (pendentes == 1 ? " tarefa\npara cuidar" : " tarefas\npara cuidar"));
-            dicaDoDia.setText("Um passo de cada vez já faz diferença.");
+            resumoDoDia.setText(getResources()
+                    .getQuantityString(R.plurals.painel_resumo, pendentes, pendentes));
+            dicaDoDia.setText(R.string.painel_dica_pendente);
         }
-        contadorConcluidas.setText(concluidas + " de " + total + " feitas");
+        contadorConcluidas.setText(getString(R.string.painel_progresso, concluidas, total));
     }
 
     /** Check-in: grava a data da execução no banco e recarrega o painel. */
-    private void alternarConclusao(Tarefa tarefa, boolean concluida) {
+    @Override
+    public void aoAlternarConclusao(Tarefa tarefa, boolean concluida) {
         if (concluida) {
             dao.registrarExecucao(tarefa);
         } else {
@@ -94,26 +118,14 @@ public class MainActivity extends Activity {
         carregar();
     }
 
-    private void abrirCadastro() {
-        startActivityForResult(new Intent(this, NewTaskActivity.class), REQUISICAO_TAREFA);
-    }
-
-    private void abrirEdicao(long idDaTarefa) {
-        Intent intent = new Intent(this, NewTaskActivity.class);
-        intent.putExtra(NewTaskActivity.EXTRA_TAREFA_ID, idDaTarefa);
-        startActivityForResult(intent, REQUISICAO_TAREFA);
-    }
-
-    /** Recebe de volta a mensagem do cadastro e atualiza a lista. */
     @Override
-    protected void onActivityResult(int requisicao, int resultado, Intent dados) {
-        super.onActivityResult(requisicao, resultado, dados);
-        if (requisicao == REQUISICAO_TAREFA && resultado == RESULT_OK && dados != null) {
-            String mensagem = dados.getStringExtra(NewTaskActivity.EXTRA_MENSAGEM);
-            if (mensagem != null) {
-                Toast.makeText(this, mensagem, Toast.LENGTH_SHORT).show();
-            }
-        }
-        carregar();
+    public void aoAbrirTarefa(Tarefa tarefa) {
+        Intent intent = new Intent(this, NewTaskActivity.class);
+        intent.putExtra(NewTaskActivity.EXTRA_TAREFA_ID, tarefa.getId());
+        formulario.launch(intent);
+    }
+
+    private void avisar(String mensagem) {
+        Snackbar.make(findViewById(android.R.id.content), mensagem, Snackbar.LENGTH_SHORT).show();
     }
 }

@@ -1,7 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas"
     android:orientation="vertical">
 
     <ScrollView
@@ -14,101 +14,148 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingTop="22dp"
+            android:paddingStart="12dp"
+            android:paddingTop="18dp"
             android:paddingEnd="22dp"
             android:paddingBottom="24dp">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                style="@style/Widget.Material3.Button.TextButton.Icon"
                 android:layout_width="wrap_content"
-                android:layout_height="42dp"
-                android:background="?android:attr/selectableItemBackground"
-                android:paddingStart="0dp"
-                android:paddingEnd="0dp"
-                android:text="‹  Voltar"
-                android:textAllCaps="false"
+                android:layout_height="wrap_content"
+                android:text="@string/acao_voltar"
                 android:textColor="@color/forest"
-                android:textSize="15sp" />
+                app:icon="@drawable/ic_arrow_back"
+                app:iconTint="@color/forest" />
 
             <TextView
                 android:id="@+id/formTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:textColor="@color/ink"
-                android:textSize="27sp"
-                android:textStyle="bold" />
+                style="@style/TituloTela"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="12dp" />
 
             <TextView
                 android:id="@+id/formSubtitle"
+                style="@style/SubtituloTela"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="20dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/taskNameLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="22dp"
-                android:textColor="@color/muted"
-                android:textSize="15sp" />
+                android:layout_marginStart="10dp"
+                android:hint="@string/campo_nome_tarefa"
+                app:counterEnabled="true"
+                app:counterMaxLength="60"
+                app:errorEnabled="true">
 
-            <TextView
-                style="@style/FieldLabel"
-                android:text="Nome da tarefa" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/taskName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLines="2" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <EditText
-                android:id="@+id/taskName"
-                style="@style/FormField"
-                android:hint="Ex.: Limpar a geladeira"
-                android:inputType="textCapSentences" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:layout_marginTop="20dp"
-                android:text="Ambiente" />
-
-            <Spinner
-                android:id="@+id/roomSpinner"
-                style="@style/FormField" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:layout_marginTop="20dp"
-                android:text="Frequência" />
-
-            <Spinner
-                android:id="@+id/frequencySpinner"
-                style="@style/FormField" />
-
-            <TextView
-                android:id="@+id/lastRunLabel"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/roomLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:textColor="@color/muted"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="14dp"
+                android:hint="@string/campo_ambiente"
+                app:errorEnabled="true">
 
-            <Button
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/roomSpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/frequencyLayout"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="14dp"
+                android:hint="@string/campo_frequencia">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/frequencySpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/historyCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="20dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/sage"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawablePadding="8dp"
+                        android:gravity="center_vertical"
+                        android:text="@string/historico_titulo"
+                        android:textColor="@color/forest"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_history"
+                        app:drawableTint="@color/forest" />
+
+                    <TextView
+                        android:id="@+id/historyText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/ink"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveTaskButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
+                android:layout_marginStart="10dp"
                 android:layout_marginTop="26dp"
-                android:background="@drawable/bg_lime_button"
-                android:text="Salvar tarefa"
-                android:textAllCaps="false"
+                android:text="@string/acao_salvar_tarefa"
                 android:textColor="@color/ink"
                 android:textSize="16sp"
-                android:textStyle="bold" />
+                app:backgroundTint="@color/lime"
+                app:cornerRadius="14dp" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteTaskButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="54dp"
+                android:layout_marginStart="10dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_outline_button"
-                android:text="Excluir tarefa"
-                android:textAllCaps="false"
+                android:text="@string/acao_excluir_tarefa"
                 android:textColor="@color/coral"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                app:cornerRadius="14dp"
+                app:strokeColor="@color/coral" />
         </LinearLayout>
     </ScrollView>
 

@@ -2,7 +2,8 @@ package br.com.casaemordem.ui;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.widget.TextView;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import br.com.casaemordem.MainActivity;
 import br.com.casaemordem.R;
@@ -10,31 +11,31 @@ import br.com.casaemordem.RoomsActivity;
 
 /** Liga a barra inferior às telas principais, mantendo uma única instância de cada uma. */
 public final class Navegacao {
-    public static final int ABA_HOJE = 0;
-    public static final int ABA_AMBIENTES = 1;
 
     private Navegacao() {
     }
 
-    public static void configurar(final Activity tela, final int abaAtiva) {
-        TextView hoje = tela.findViewById(R.id.navToday);
-        TextView ambientes = tela.findViewById(R.id.navRooms);
-        if (hoje == null || ambientes == null) return;
+    /** {@code itemAtivo} é o id do menu da tela atual, ou 0 quando nenhuma aba corresponde. */
+    public static void configurar(final Activity tela, final int itemAtivo) {
+        BottomNavigationView barra = tela.findViewById(R.id.bottomNav);
+        if (barra == null) return;
 
-        destacar(tela, hoje, abaAtiva == ABA_HOJE);
-        destacar(tela, ambientes, abaAtiva == ABA_AMBIENTES);
+        // A aba atual é marcada antes do ouvinte para não disparar uma navegação.
+        if (itemAtivo != 0) barra.setSelectedItemId(itemAtivo);
 
-        hoje.setOnClickListener(view -> {
-            if (abaAtiva != ABA_HOJE) abrir(tela, MainActivity.class);
+        barra.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == itemAtivo) return true;
+            if (id == R.id.navToday) {
+                abrir(tela, MainActivity.class);
+                return true;
+            }
+            if (id == R.id.navRooms) {
+                abrir(tela, RoomsActivity.class);
+                return true;
+            }
+            return false;
         });
-        ambientes.setOnClickListener(view -> {
-            if (abaAtiva != ABA_AMBIENTES) abrir(tela, RoomsActivity.class);
-        });
-    }
-
-    private static void destacar(Activity tela, TextView aba, boolean ativa) {
-        aba.setTextColor(tela.getResources().getColor(ativa ? R.color.forest : R.color.muted));
-        aba.setTypeface(null, ativa ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
     /** CLEAR_TOP com SINGLE_TOP evita empilhar cópias das telas ao alternar as abas. */

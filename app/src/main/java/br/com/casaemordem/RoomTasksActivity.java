@@ -1,11 +1,17 @@
 package br.com.casaemordem;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ListView;
+import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,13 +22,26 @@ import br.com.casaemordem.ui.Navegacao;
 import br.com.casaemordem.ui.TarefaAdapter;
 
 /** Tarefas de um ambiente específico, abertas a partir da tela de Ambientes. */
-public class RoomTasksActivity extends Activity {
+public class RoomTasksActivity extends AppCompatActivity implements TarefaAdapter.Ouvinte {
     public static final String EXTRA_AMBIENTE = "br.com.casaemordem.EXTRA_AMBIENTE";
 
     private TarefaDao dao;
     private TarefaAdapter adapter;
     private final List<Tarefa> tarefas = new ArrayList<>();
     private String ambiente;
+
+    private RecyclerView lista;
+    private View listaVazia;
+
+    private final ActivityResultLauncher<Intent> formulario = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                if (resultado.getResultCode() == RESULT_OK && resultado.getData() != null) {
+                    String mensagem = resultado.getData()
+                            .getStringExtra(NewTaskActivity.EXTRA_MENSAGEM);
+                    if (mensagem != null) avisar(mensagem);
+                }
+                carregar();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,16 +57,20 @@ public class RoomTasksActivity extends Activity {
         dao = new TarefaDao(this);
         ((TextView) findViewById(R.id.roomTitle)).setText(ambiente);
 
-        adapter = new TarefaAdapter(this, tarefas, false, this::alternarConclusao);
-        ListView lista = findViewById(R.id.roomTaskList);
+        adapter = new TarefaAdapter(tarefas, false, this);
+        listaVazia = findViewById(R.id.roomEmptyView);
+        lista = findViewById(R.id.roomTaskList);
+        lista.setLayoutManager(new LinearLayoutManager(this));
         lista.setAdapter(adapter);
-        lista.setEmptyView(findViewById(R.id.roomEmptyView));
-        lista.setOnItemClickListener((pai, view, posicao, id) ->
-                abrirEdicao(adapter.getItem(posicao).getId()));
 
         findViewById(R.id.backButton).setOnClickListener(view -> finish());
-        findViewById(R.id.addTaskButton).setOnClickListener(view -> abrirCadastro());
-        Navegacao.configurar(this, Navegacao.ABA_AMBIENTES);
+        findViewById(R.id.addTaskButton).setOnClickListener(view -> {
+            // O ambiente da tela já segue para o formulário, dispensando a escolha manual.
+            Intent intent = new Intent(this, NewTaskActivity.class);
+            intent.putExtra(NewTaskActivity.EXTRA_AMBIENTE, ambiente);
+            formulario.launch(intent);
+        });
+        Navegacao.configurar(this, R.id.navRooms);
     }
 
     @Override
@@ -61,15 +84,23 @@ public class RoomTasksActivity extends Activity {
         tarefas.addAll(dao.listarPorAmbiente(ambiente));
         adapter.notifyDataSetChanged();
 
-        TextView resumo = findViewById(R.id.roomSubtitle);
+        boolean vazia = tarefas.isEmpty();
+        listaVazia.setVisibility(vazia ? View.VISIBLE : View.GONE);
+        lista.setVisibility(vazia ? View.GONE : View.VISIBLE);
+
         int pendentes = dao.contarPendentesDoAmbiente(ambiente);
-        resumo.setText(tarefas.isEmpty()
-                ? "Nenhuma tarefa cadastrada neste ambiente."
-                : tarefas.size() + (tarefas.size() == 1 ? " tarefa  ·  " : " tarefas  ·  ")
-                        + pendentes + " pendente" + (pendentes == 1 ? "" : "s"));
+        TextView resumo = findViewById(R.id.roomSubtitle);
+        resumo.setText(vazia
+                ? getString(R.string.ambiente_tarefas_vazio)
+                : getString(R.string.ambiente_resumo,
+                        getResources().getQuantityString(R.plurals.total_tarefas,
+                                tarefas.size(), tarefas.size()),
+                        getResources().getQuantityString(R.plurals.total_pendentes,
+                                pendentes, pendentes)));
     }
 
-    private void alternarConclusao(Tarefa tarefa, boolean concluida) {
+    @Override
+    public void aoAlternarConclusao(Tarefa tarefa, boolean concluida) {
         if (concluida) {
             dao.registrarExecucao(tarefa);
         } else {
@@ -78,28 +109,14 @@ public class RoomTasksActivity extends Activity {
         carregar();
     }
 
-    /** O ambiente da tela já segue para o formulário, dispensando a escolha manual. */
-    private void abrirCadastro() {
-        Intent intent = new Intent(this, NewTaskActivity.class);
-        intent.putExtra(NewTaskActivity.EXTRA_AMBIENTE, ambiente);
-        startActivityForResult(intent, MainActivity.REQUISICAO_TAREFA);
-    }
-
-    private void abrirEdicao(long idDaTarefa) {
-        Intent intent = new Intent(this, NewTaskActivity.class);
-        intent.putExtra(NewTaskActivity.EXTRA_TAREFA_ID, idDaTarefa);
-        startActivityForResult(intent, MainActivity.REQUISICAO_TAREFA);
-    }
-
     @Override
-    protected void onActivityResult(int requisicao, int resultado, Intent dados) {
-        super.onActivityResult(requisicao, resultado, dados);
-        if (requisicao == MainActivity.REQUISICAO_TAREFA && resultado == RESULT_OK && dados != null) {
-            String mensagem = dados.getStringExtra(NewTaskActivity.EXTRA_MENSAGEM);
-            if (mensagem != null) {
-                Toast.makeText(this, mensagem, Toast.LENGTH_SHORT).show();
-            }
-        }
-        carregar();
+    public void aoAbrirTarefa(Tarefa tarefa) {
+        Intent intent = new Intent(this, NewTaskActivity.class);
+        intent.putExtra(NewTaskActivity.EXTRA_TAREFA_ID, tarefa.getId());
+        formulario.launch(intent);
+    }
+
+    private void avisar(String mensagem) {
+        Snackbar.make(findViewById(android.R.id.content), mensagem, Snackbar.LENGTH_SHORT).show();
     }
 }

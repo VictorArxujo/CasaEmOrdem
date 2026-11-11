@@ -1,12 +1,107 @@
 <resources>
     <string name="app_name">CasaEmOrdem</string>
+    <string name="marca">CASA EM ORDEM</string>
 
-    <!-- Ambientes disponíveis para classificar as tarefas. -->
-    <string-array name="rooms">
-        <item>Cozinha</item>
-        <item>Banheiro</item>
-        <item>Quarto</item>
-        <item>Sala</item>
-        <item>Área externa</item>
-    </string-array>
+    <!-- Navegação e ações -->
+    <string name="nav_hoje">Hoje</string>
+    <string name="nav_ambientes">Ambientes</string>
+    <string name="acao_voltar">Voltar</string>
+    <string name="acao_nova_tarefa">Nova tarefa</string>
+    <string name="acao_novo_ambiente">Novo ambiente</string>
+    <string name="acao_salvar_tarefa">Salvar tarefa</string>
+    <string name="acao_excluir_tarefa">Excluir tarefa</string>
+    <string name="acao_cancelar">Cancelar</string>
+    <string name="acao_excluir">Excluir</string>
+    <string name="acao_salvar">Salvar</string>
+    <string name="desc_editar_ambiente">Editar ambiente</string>
+    <string name="desc_marcar_tarefa">Marcar tarefa como concluída</string>
+
+    <!-- Painel do dia -->
+    <string name="painel_titulo">Painel de hoje</string>
+    <string name="painel_hoje">HOJE</string>
+    <string name="painel_lista">Sua lista de hoje</string>
+    <string name="painel_vazio">Nenhuma tarefa pendente para hoje.\nToque em + para cadastrar uma.</string>
+    <string name="painel_nada_pendente">Nada pendente\npor aqui</string>
+    <string name="painel_tudo_feito">Tudo em ordem\npor hoje</string>
+    <string name="painel_dica_vazio">Cadastre uma tarefa para começar a organizar a casa.</string>
+    <string name="painel_dica_tudo_feito">Você concluiu todas as tarefas do dia. Bom descanso!</string>
+    <string name="painel_dica_pendente">Um passo de cada vez já faz diferença.</string>
+    <string name="painel_progresso">%1$d de %2$d feitas</string>
+    <plurals name="painel_resumo">
+        <item quantity="one">%d tarefa\npara cuidar</item>
+        <item quantity="other">%d tarefas\npara cuidar</item>
+    </plurals>
+
+    <!-- Ambientes -->
+    <string name="ambientes_titulo">Ambientes</string>
+    <string name="ambientes_vazio">Nenhum ambiente cadastrado.\nToque em + para criar o primeiro.</string>
+    <string name="ambientes_sem_pendentes">Nenhuma tarefa pendente na casa.</string>
+    <plurals name="ambientes_pendentes_casa">
+        <item quantity="one">%d tarefa pendente na casa.</item>
+        <item quantity="other">%d tarefas pendentes na casa.</item>
+    </plurals>
+    <string name="ambiente_sem_tarefas">Nenhuma tarefa cadastrada</string>
+    <string name="ambiente_resumo">%1$s  ·  %2$s</string>
+    <string name="ambiente_tarefas_vazio">Nenhuma tarefa cadastrada neste ambiente.</string>
+    <plurals name="total_tarefas">
+        <item quantity="one">%d tarefa</item>
+        <item quantity="other">%d tarefas</item>
+    </plurals>
+    <plurals name="total_pendentes">
+        <item quantity="one">%d pendente</item>
+        <item quantity="other">%d pendentes</item>
+    </plurals>
+    <string name="ambiente_dialogo_novo">Novo ambiente</string>
+    <string name="ambiente_dialogo_editar">Editar ambiente</string>
+    <string name="ambiente_dialogo_excluir_titulo">Excluir ambiente</string>
+    <string name="ambiente_dialogo_excluir_msg">Deseja excluir \"%1$s\"?</string>
+    <string name="ambiente_criado">Ambiente criado</string>
+    <string name="ambiente_atualizado">Ambiente atualizado</string>
+    <string name="ambiente_excluido">Ambiente excluído</string>
+    <plurals name="ambiente_bloqueado">
+        <item quantity="one">Mova ou exclua a %d tarefa antes de remover o ambiente</item>
+        <item quantity="other">Mova ou exclua as %d tarefas antes de remover o ambiente</item>
+    </plurals>
+    <string name="erro_ambiente_duplicado">Já existe um ambiente com esse nome</string>
+
+    <!-- Formulário de tarefa -->
+    <string name="campo_nome_tarefa">Nome da tarefa</string>
+    <string name="campo_ambiente">Ambiente</string>
+    <string name="campo_frequencia">Frequência</string>
+    <string name="campo_nome_ambiente">Nome do ambiente</string>
+    <string name="form_titulo_nova">Nova tarefa</string>
+    <string name="form_sub_nova">O que precisa ser feito?</string>
+    <string name="form_titulo_editar">Editar tarefa</string>
+    <string name="form_sub_editar">Altere os dados ou exclua a tarefa.</string>
+    <string name="tarefa_adicionada">Tarefa adicionada</string>
+    <string name="tarefa_atualizada">Tarefa atualizada</string>
+    <string name="tarefa_excluida">Tarefa excluída</string>
+    <string name="tarefa_excluir_titulo">Excluir tarefa</string>
+    <string name="tarefa_excluir_msg">Deseja excluir \"%1$s\"? O histórico de conclusões também será removido.</string>
+    <string name="erro_ambiente_invalido">Escolha um ambiente da lista</string>
+    <string name="erro_sem_ambientes">Cadastre um ambiente antes de criar tarefas</string>
+    <string name="erro_tarefa_duplicada">Já existe uma tarefa com esse nome em %1$s</string>
+
+    <!-- Histórico -->
+    <string name="historico_titulo">Histórico de execuções</string>
+    <string name="historico_vazio">Esta tarefa ainda não foi realizada.</string>
+    <plurals name="historico_total">
+        <item quantity="one">%d conclusão registrada.</item>
+        <item quantity="other">%d conclusões registradas.</item>
+    </plurals>
+    <string name="historico_item">\n•  %1$s</string>
+    <string name="historico_mais">\n…  e mais %1$d.</string>
+
+    <!-- Mensagens de validação -->
+    <string name="val_nome_tarefa_obrigatorio">Informe o nome da tarefa</string>
+    <string name="val_nome_ambiente_obrigatorio">Informe o nome do ambiente</string>
+    <plurals name="val_minimo">
+        <item quantity="one">Use pelo menos %d caractere</item>
+        <item quantity="other">Use pelo menos %d caracteres</item>
+    </plurals>
+    <plurals name="val_maximo">
+        <item quantity="one">Use no máximo %d caractere</item>
+        <item quantity="other">Use no máximo %d caracteres</item>
+    </plurals>
+    <string name="val_precisa_letras">O nome precisa conter letras</string>
 </resources>

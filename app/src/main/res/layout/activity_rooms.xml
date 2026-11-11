@@ -1,56 +1,79 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/canvas"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="30dp"
-        android:paddingEnd="22dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="CASA EM ORDEM"
-            android:textColor="@color/forest"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Ambientes"
-            android:textColor="@color/ink"
-            android:textSize="27sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="30dp"
+            android:paddingEnd="22dp">
 
-        <TextView
-            android:id="@+id/roomsSummary"
+            <TextView
+                style="@style/RotuloSecao"
+                android:text="@string/marca" />
+
+            <TextView
+                style="@style/TituloTela"
+                android:layout_marginTop="16dp"
+                android:text="@string/ambientes_titulo" />
+
+            <TextView
+                android:id="@+id/roomsSummary"
+                style="@style/SubtituloTela" />
+        </LinearLayout>
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/muted"
-            android:textSize="14sp" />
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/roomList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingStart="22dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="22dp"
+                android:paddingBottom="88dp"
+                android:scrollbarStyle="outsideOverlay" />
+
+            <TextView
+                android:id="@+id/roomsEmptyView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:paddingStart="40dp"
+                android:paddingEnd="40dp"
+                android:text="@string/ambientes_vazio"
+                android:textColor="@color/muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <include layout="@layout/bottom_navigation" />
     </LinearLayout>
 
-    <ListView
-        android:id="@+id/roomList"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="10dp"
-        android:paddingStart="22dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="22dp"
-        android:paddingBottom="16dp"
-        android:scrollbarStyle="outsideOverlay" />
-
-    <include layout="@layout/bottom_navigation" />
-</LinearLayout>
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/addRoomButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="22dp"
+        android:layout_marginBottom="86dp"
+        android:text="@string/acao_novo_ambiente"
+        android:textColor="@color/ink"
+        app:backgroundTint="@color/lime"
+        app:icon="@drawable/ic_add"
+        app:iconTint="@color/ink" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

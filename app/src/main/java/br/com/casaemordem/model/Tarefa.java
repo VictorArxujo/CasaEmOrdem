@@ -14,7 +14,6 @@ public class Tarefa {
     private String ambiente;
     private Frequencia frequencia = Frequencia.PONTUAL;
     private long ultimaExecucao = NUNCA_EXECUTADA;
-    private long execucaoAnterior = NUNCA_EXECUTADA;
     private long criadaEm = System.currentTimeMillis();
 
     public Tarefa() {
@@ -64,14 +63,6 @@ public class Tarefa {
 
     public void setUltimaExecucao(long ultimaExecucao) {
         this.ultimaExecucao = ultimaExecucao;
-    }
-
-    public long getExecucaoAnterior() {
-        return execucaoAnterior;
-    }
-
-    public void setExecucaoAnterior(long execucaoAnterior) {
-        this.execucaoAnterior = execucaoAnterior;
     }
 
     public long getCriadaEm() {

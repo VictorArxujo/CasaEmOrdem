@@ -3,49 +3,61 @@
 Aplicativo Android nativo em Java para organizar tarefas domésticas pessoais,
 com armazenamento local e funcionamento offline.
 
-## Estado atual (Entrega Parcial 3 — Desenvolvimento Intermediário)
+Projeto da disciplina de Desenvolvimento para Dispositivos Móveis —
+UTFPR, Campus Cornélio Procópio — Victor dos Santos Araujo (RA 2475553).
 
-Funcionalidades implementadas:
+## Funcionalidades
 
-- **Banco de dados local em SQLite**, criado e versionado por `DatabaseHelper`,
-  com carga inicial de tarefas de exemplo.
-- **CRUD completo de tarefas**: cadastrar, listar, editar e excluir, com
-  confirmação antes da exclusão.
-- **Categorização por ambiente**, com tela que mostra quantas tarefas cada
-  cômodo tem e quantas estão pendentes.
+- **Painel do dia** com as tarefas pendentes e atrasadas, atrasadas no topo e
+  progresso do dia.
+- **Check-in** que grava a data da conclusão e pode ser desfeito no mesmo dia.
+- **CRUD de tarefas**: cadastrar, listar, editar e excluir, com confirmação.
+- **CRUD de ambientes**: criar, renomear e excluir os cômodos da casa. Renomear
+  propaga o novo nome para as tarefas; excluir é bloqueado se houver tarefas.
 - **Frequência e recorrência**: pontual, diária, semanal, quinzenal e mensal.
-  O intervalo de cada frequência alimenta o cálculo do que vence a cada dia.
-- **Check-in com registro de data**: marcar a tarefa grava a data da execução
-  no banco, e desmarcar restaura a execução anterior.
-- **Painel do dia**, que filtra apenas as tarefas pendentes ou atrasadas,
-  ordena as atrasadas no topo e exibe o progresso do dia.
-- **Integração entre as telas** por `Intent`, com retorno de resultado para a
-  tela de origem e recarga automática das listas.
+- **Histórico de execuções** por tarefa, exibido na tela de edição.
+- **Validações** de nome obrigatório, tamanho mínimo e máximo, presença de
+  letras e duplicidade dentro do mesmo ambiente.
+
+## Tecnologias
+
+Android nativo em Java 17, AndroidX AppCompat, Material 3, RecyclerView e
+SQLite via `SQLiteOpenHelper`. Min SDK 23, target e compile SDK 35.
 
 ## Estrutura do código
 
 ```
 br.com.casaemordem
 ├── MainActivity           painel do dia e check-in
-├── RoomsActivity          ambientes da casa
+├── RoomsActivity          ambientes da casa e seu cadastro
 ├── RoomTasksActivity      tarefas de um ambiente
-├── NewTaskActivity        cadastro e edição de tarefa
-├── data/                  DatabaseHelper e TarefaDao (SQLite)
+├── NewTaskActivity        cadastro, edição e histórico de tarefa
+├── data/                  DatabaseHelper, TarefaDao e AmbienteDao
 ├── model/                 Tarefa e Frequencia, com as regras de recorrência
-├── ui/                    adaptadores de lista e barra de navegação
-└── util/                  cálculo e formatação de datas
+├── ui/                    adaptadores de RecyclerView e barra de navegação
+└── util/                  datas e regras de validação
 ```
 
-## Abrir no Android Studio
+## Como executar
 
-Abra esta pasta como projeto e aguarde a sincronização do Gradle. O projeto usa
-Android Gradle Plugin 8.6.1, JDK 17, compile SDK 35 e min SDK 23. É necessário
-ter o SDK Android 35 instalado pelo SDK Manager.
+```bash
+git clone https://github.com/VictorArxujo/CasaEmOrdem.git
+cd CasaEmOrdem
+./gradlew assembleDebug
+```
 
-O ponto de entrada é `app/src/main/java/br/com/casaemordem/MainActivity.java`.
+Ou abra a pasta no Android Studio e aguarde a sincronização do Gradle. É
+necessário ter o SDK Android 35 instalado. O ponto de entrada é `MainActivity`.
+
+## Testes
+
+As regras de recorrência e o cálculo de datas têm testes unitários:
+
+```bash
+./gradlew testDebugUnitTest
+```
 
 ## Próximas etapas
 
-- Notificações ou lembretes das tarefas do dia.
-- Histórico de execuções por tarefa.
-- Permitir que o usuário crie e edite os próprios ambientes.
+- Notificações com os lembretes das tarefas do dia.
+- Vídeo de apresentação e execução para a entrega final.

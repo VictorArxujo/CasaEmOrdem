@@ -26,26 +26,36 @@ public class TarefaDao {
 
     public long inserir(Tarefa tarefa) {
         SQLiteDatabase banco = helper.getWritableDatabase();
-        long id = banco.insert(DatabaseHelper.TABELA, null, paraContentValues(tarefa));
+        long id = banco.insert(DatabaseHelper.TABELA_TAREFA, null, paraContentValues(tarefa));
         tarefa.setId(id);
         return id;
     }
 
     public int atualizar(Tarefa tarefa) {
         SQLiteDatabase banco = helper.getWritableDatabase();
-        return banco.update(DatabaseHelper.TABELA, paraContentValues(tarefa),
+        return banco.update(DatabaseHelper.TABELA_TAREFA, paraContentValues(tarefa),
                 DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(tarefa.getId())});
     }
 
+    /** Exclui a tarefa e, junto, o histórico de execuções que pertencia a ela. */
     public int excluir(long id) {
         SQLiteDatabase banco = helper.getWritableDatabase();
-        return banco.delete(DatabaseHelper.TABELA,
-                DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(id)});
+        banco.beginTransaction();
+        try {
+            banco.delete(DatabaseHelper.TABELA_EXECUCAO,
+                    DatabaseHelper.COL_EXEC_TAREFA_ID + " = ?", new String[]{String.valueOf(id)});
+            int removidas = banco.delete(DatabaseHelper.TABELA_TAREFA,
+                    DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(id)});
+            banco.setTransactionSuccessful();
+            return removidas;
+        } finally {
+            banco.endTransaction();
+        }
     }
 
     public Tarefa buscarPorId(long id) {
         SQLiteDatabase banco = helper.getReadableDatabase();
-        Cursor cursor = banco.query(DatabaseHelper.TABELA, null,
+        Cursor cursor = banco.query(DatabaseHelper.TABELA_TAREFA, null,
                 DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(id)},
                 null, null, null);
         try {
@@ -94,17 +104,100 @@ public class TarefaDao {
         return 1;
     }
 
-    /** Registra a conclusão guardando a execução anterior, o que permite desfazer. */
+    /** Registra a conclusão: grava uma linha no histórico e atualiza a última execução. */
     public void registrarExecucao(Tarefa tarefa) {
-        tarefa.setExecucaoAnterior(tarefa.getUltimaExecucao());
-        tarefa.setUltimaExecucao(Datas.hoje());
-        atualizar(tarefa);
+        long hoje = Datas.hoje();
+        SQLiteDatabase banco = helper.getWritableDatabase();
+        banco.beginTransaction();
+        try {
+            ContentValues execucao = new ContentValues();
+            execucao.put(DatabaseHelper.COL_EXEC_TAREFA_ID, tarefa.getId());
+            execucao.put(DatabaseHelper.COL_EXEC_DATA, hoje);
+            banco.insert(DatabaseHelper.TABELA_EXECUCAO, null, execucao);
+
+            tarefa.setUltimaExecucao(hoje);
+            banco.update(DatabaseHelper.TABELA_TAREFA, paraContentValues(tarefa),
+                    DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(tarefa.getId())});
+            banco.setTransactionSuccessful();
+        } finally {
+            banco.endTransaction();
+        }
     }
 
+    /** Desfaz o check-in do dia e recalcula a última execução a partir do histórico. */
     public void desfazerExecucao(Tarefa tarefa) {
-        tarefa.setUltimaExecucao(tarefa.getExecucaoAnterior());
-        tarefa.setExecucaoAnterior(Tarefa.NUNCA_EXECUTADA);
-        atualizar(tarefa);
+        SQLiteDatabase banco = helper.getWritableDatabase();
+        banco.beginTransaction();
+        try {
+            banco.delete(DatabaseHelper.TABELA_EXECUCAO,
+                    DatabaseHelper.COL_EXEC_TAREFA_ID + " = ? AND "
+                            + DatabaseHelper.COL_EXEC_DATA + " = ?",
+                    new String[]{String.valueOf(tarefa.getId()), String.valueOf(Datas.hoje())});
+
+            tarefa.setUltimaExecucao(buscarUltimaExecucao(banco, tarefa.getId()));
+            banco.update(DatabaseHelper.TABELA_TAREFA, paraContentValues(tarefa),
+                    DatabaseHelper.COL_ID + " = ?", new String[]{String.valueOf(tarefa.getId())});
+            banco.setTransactionSuccessful();
+        } finally {
+            banco.endTransaction();
+        }
+    }
+
+    private long buscarUltimaExecucao(SQLiteDatabase banco, long tarefaId) {
+        Cursor cursor = banco.query(DatabaseHelper.TABELA_EXECUCAO,
+                new String[]{"MAX(" + DatabaseHelper.COL_EXEC_DATA + ")"},
+                DatabaseHelper.COL_EXEC_TAREFA_ID + " = ?",
+                new String[]{String.valueOf(tarefaId)}, null, null, null);
+        try {
+            return cursor.moveToFirst() ? cursor.getLong(0) : Tarefa.NUNCA_EXECUTADA;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    /** Datas das últimas conclusões, da mais recente para a mais antiga. */
+    public List<Long> listarHistorico(long tarefaId, int limite) {
+        SQLiteDatabase banco = helper.getReadableDatabase();
+        Cursor cursor = banco.query(DatabaseHelper.TABELA_EXECUCAO,
+                new String[]{DatabaseHelper.COL_EXEC_DATA},
+                DatabaseHelper.COL_EXEC_TAREFA_ID + " = ?",
+                new String[]{String.valueOf(tarefaId)}, null, null,
+                DatabaseHelper.COL_EXEC_DATA + " DESC", String.valueOf(limite));
+        List<Long> datas = new ArrayList<>();
+        try {
+            while (cursor.moveToNext()) datas.add(cursor.getLong(0));
+        } finally {
+            cursor.close();
+        }
+        return datas;
+    }
+
+    public int contarExecucoes(long tarefaId) {
+        SQLiteDatabase banco = helper.getReadableDatabase();
+        Cursor cursor = banco.rawQuery("SELECT COUNT(*) FROM " + DatabaseHelper.TABELA_EXECUCAO
+                + " WHERE " + DatabaseHelper.COL_EXEC_TAREFA_ID + " = ?",
+                new String[]{String.valueOf(tarefaId)});
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    /** Validação: impede duas tarefas com o mesmo nome dentro do mesmo ambiente. */
+    public boolean existeOutraComMesmoNome(String nome, String ambiente, long idIgnorado) {
+        SQLiteDatabase banco = helper.getReadableDatabase();
+        Cursor cursor = banco.query(DatabaseHelper.TABELA_TAREFA,
+                new String[]{DatabaseHelper.COL_ID},
+                DatabaseHelper.COL_NOME + " = ? COLLATE NOCASE AND "
+                        + DatabaseHelper.COL_AMBIENTE + " = ? AND "
+                        + DatabaseHelper.COL_ID + " <> ?",
+                new String[]{nome, ambiente, String.valueOf(idIgnorado)}, null, null, null);
+        try {
+            return cursor.moveToFirst();
+        } finally {
+            cursor.close();
+        }
     }
 
     public int contarPendentes(List<Tarefa> tarefas) {
@@ -131,7 +224,7 @@ public class TarefaDao {
 
     private List<Tarefa> consultar(String selecao, String[] argumentos) {
         SQLiteDatabase banco = helper.getReadableDatabase();
-        Cursor cursor = banco.query(DatabaseHelper.TABELA, null, selecao, argumentos,
+        Cursor cursor = banco.query(DatabaseHelper.TABELA_TAREFA, null, selecao, argumentos,
                 null, null, DatabaseHelper.COL_NOME + " COLLATE NOCASE ASC");
         List<Tarefa> tarefas = new ArrayList<>();
         try {
@@ -150,7 +243,6 @@ public class TarefaDao {
         valores.put(DatabaseHelper.COL_AMBIENTE, tarefa.getAmbiente());
         valores.put(DatabaseHelper.COL_FREQUENCIA, tarefa.getFrequencia().name());
         valores.put(DatabaseHelper.COL_ULTIMA_EXECUCAO, tarefa.getUltimaExecucao());
-        valores.put(DatabaseHelper.COL_EXECUCAO_ANTERIOR, tarefa.getExecucaoAnterior());
         valores.put(DatabaseHelper.COL_CRIADA_EM, tarefa.getCriadaEm());
         return valores;
     }
@@ -164,8 +256,6 @@ public class TarefaDao {
                 cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FREQUENCIA))));
         tarefa.setUltimaExecucao(
                 cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ULTIMA_EXECUCAO)));
-        tarefa.setExecucaoAnterior(
-                cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_EXECUCAO_ANTERIOR)));
         tarefa.setCriadaEm(cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_CRIADA_EM)));
         return tarefa;
     }
