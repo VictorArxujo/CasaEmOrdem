@@ -49,6 +49,21 @@ cd CasaEmOrdem
 Ou abra a pasta no Android Studio e aguarde a sincronização do Gradle. É
 necessário ter o SDK Android 35 instalado. O ponto de entrada é `MainActivity`.
 
+### Build de apresentação
+
+Existe um `buildType` chamado `demo`, usado só para gravar o vídeo da entrega.
+É o mesmo código do aplicativo; o que muda é a carga inicial do banco, que já
+vem com todos os cenários montados — tarefas atrasadas, uma concluída hoje,
+uma nunca realizada, uma com histórico longo, uma que ainda não venceu e um
+ambiente vazio.
+
+```bash
+./gradlew assembleDemo
+```
+
+O build normal (`debug` e `release`) continua abrindo com a carga simples de
+cinco ambientes e cinco tarefas de exemplo.
+
 ## Testes
 
 As regras de recorrência e o cálculo de datas têm testes unitários — dez casos,

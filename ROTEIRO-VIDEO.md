@@ -6,15 +6,30 @@ deixando folga para as pausas da demonstração.
 
 ## Antes de gravar
 
-- Zere os dados do app, para ele abrir com os 5 ambientes e as 5 tarefas de
-  exemplo: `adb shell pm clear br.com.casaemordem`, ou
-  *Configurações → Apps → CasaEmOrdem → Armazenamento → Limpar*.
-- Se quiser mostrar uma tarefa **atrasada** em destaque, marque uma tarefa
-  semanal como feita e adiante a data do aparelho em 8 dias. Se preferir não
-  mexer no relógio, pule essa parte e só explique a regra no bloco 6.
+- Instale o **APK de apresentação** (`CasaEmOrdem-1.0-demo.apk`). Ele é o mesmo
+  aplicativo, mas a carga inicial já vem com todos os cenários montados: duas
+  tarefas atrasadas, uma que vence hoje, uma nunca realizada, uma já concluída
+  hoje, uma com sete conclusões no histórico, uma que ainda não venceu (e por
+  isso não aparece no painel) e um ambiente vazio.
+- Para refazer uma tomada, basta zerar os dados — a carga volta igual:
+  `adb shell pm clear br.com.casaemordem`.
 - Grave em retrato, com o microfone ligado. Comece com a tela inicial do
   Android aberta, o app ainda fechado.
 - Fale devagar. Se faltar tempo, corte o bloco 6, não o 7.
+
+### O que está carregado
+
+| Tarefa | Ambiente | Frequência | Como aparece |
+|---|---|---|---|
+| Limpar a geladeira | Cozinha | Mensal | Atrasada 15 dias — topo do painel |
+| Lavar o banheiro | Banheiro | Semanal | Atrasada 3 dias — topo do painel |
+| Organizar o armário | Quarto | Pontual | Nunca realizada |
+| Regar as plantas | Área externa | Diária | Feita ontem, pendente hoje; 7 conclusões no histórico |
+| Trocar a roupa de cama | Quarto | Semanal | Vence exatamente hoje |
+| Lavar a louça | Cozinha | Diária | Concluída hoje — riscada, no fim da lista |
+| Aspirar a sala | Sala | Quinzenal | Feita há 3 dias: **não** aparece no painel |
+
+A Lavanderia é um ambiente sem tarefas, para demonstrar a exclusão de ambiente.
 
 ---
 
@@ -116,9 +131,16 @@ deixando folga para as pausas da demonstração.
 > última execução e compara em dias inteiros, não em horas — então concluir
 > quase meia-noite e abrir o app depois da meia-noite não conta como um dia.
 > Passou o intervalo, a tarefa volta para o painel; passou do prazo, ela
-> aparece como atrasada, destacada e no topo.
+> aparece como atrasada, destacada e no topo. Essas duas aqui em cima estão
+> atrasadas: a geladeira é mensal e faz quarenta e cinco dias, o banheiro é
+> semanal e faz dez.
+>
+> E a mão contrária também vale: tem uma tarefa de aspirar a sala, quinzenal,
+> que foi feita há três dias. Ela existe, mas não está no painel de hoje,
+> porque ainda não venceu — ela aparece se eu entrar no ambiente Sala.
 
-**Tela:** o painel, mostrando uma tarefa atrasada se você preparou isso.
+**Tela:** volte ao painel e aponte as duas atrasadas no topo; se der tempo,
+entre em *Ambientes → Sala* para mostrar a tarefa que não está no painel.
 
 ## 7 · Considerações finais — 4:05 a 5:00
 
