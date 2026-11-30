@@ -3,7 +3,7 @@
 Aplicativo Android nativo em Java para organizar tarefas domésticas pessoais,
 com armazenamento local e funcionamento offline.
 
-Projeto da disciplina de Desenvolvimento para Dispositivos Móveis —
+Versão 1.0 — projeto da disciplina de Desenvolvimento para Dispositivos Móveis —
 UTFPR, Campus Cornélio Procópio — Victor dos Santos Araujo (RA 2475553).
 
 ## Funcionalidades
@@ -51,13 +51,33 @@ necessário ter o SDK Android 35 instalado. O ponto de entrada é `MainActivity`
 
 ## Testes
 
-As regras de recorrência e o cálculo de datas têm testes unitários:
+As regras de recorrência e o cálculo de datas têm testes unitários — dez casos,
+que cobrem os limites exatos de cada frequência, a tarefa pontual, a tarefa
+nunca executada e a independência em relação ao horário do dia:
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
 
-## Próximas etapas
+A verificação completa (compilação, testes e análise estática) é:
 
-- Notificações com os lembretes das tarefas do dia.
-- Vídeo de apresentação e execução para a entrega final.
+```bash
+./gradlew clean assembleDebug testDebugUnitTest lintDebug
+```
+
+Resultado da última execução sobre o código desta versão: build bem-sucedido,
+10 testes e 0 falhas, lint com 0 erros e 8 avisos.
+
+## Limitações conhecidas
+
+- Sem notificações: é preciso abrir o aplicativo para ver o painel do dia.
+- Sem sincronização ou backup; os dados vivem apenas no aparelho.
+- Um usuário por aparelho, sem contas nem divisão de tarefas.
+- As cinco frequências são fixas, sem intervalo personalizado.
+- Mudança de esquema recria as tabelas em vez de migrar os dados.
+
+## Documentação
+
+Os documentos de cada entrega estão na raiz do repositório, em PDF. A
+documentação completa do projeto está em *Entrega Final — CasaEmOrdem*, e o
+roteiro do vídeo de apresentação está em [ROTEIRO-VIDEO.md](ROTEIRO-VIDEO.md).
