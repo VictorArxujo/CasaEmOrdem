@@ -1,82 +1,137 @@
-# Roteiro do vídeo de apresentação — CasaEmOrdem
+# Roteiro do vídeo — CasaEmOrdem
 
-Vídeo da entrega final. **Máximo de 5 minutos.** O tempo abaixo já está apertado
-de propósito: se cada bloco estourar 10 segundos, o vídeo passa do limite.
+Entrega final. **Máximo de 5 minutos.** O texto em citação é para falar; a lista
+abaixo de cada bloco é o que fazer na tela. A narração soma cerca de 4 minutos,
+deixando folga para as pausas da demonstração.
 
 ## Antes de gravar
 
-- Instale o aplicativo no aparelho ou no emulador e **apague os dados** antes
-  (Configurações → Apps → CasaEmOrdem → Limpar armazenamento), para que ele
-  abra com os cinco ambientes e as cinco tarefas de exemplo.
-- Marque uma tarefa semanal como concluída e, se der, mude a data do aparelho
-  para oito dias à frente: assim existe uma tarefa **atrasada** em destaque
-  para mostrar. Se não quiser mexer no relógio, pule a demonstração do atraso
-  e apenas explique a regra.
-- Grave a tela do aparelho com áudio, em pé (retrato). Deixe o aplicativo já
-  instalado e a tela inicial do Android aberta ao começar.
-- Fale devagar. É melhor mostrar menos coisas com calma do que correr por tudo.
+- Zere os dados do app, para ele abrir com os 5 ambientes e as 5 tarefas de
+  exemplo: `adb shell pm clear br.com.casaemordem`, ou
+  *Configurações → Apps → CasaEmOrdem → Armazenamento → Limpar*.
+- Se quiser mostrar uma tarefa **atrasada** em destaque, marque uma tarefa
+  semanal como feita e adiante a data do aparelho em 8 dias. Se preferir não
+  mexer no relógio, pule essa parte e só explique a regra no bloco 6.
+- Grave em retrato, com o microfone ligado. Comece com a tela inicial do
+  Android aberta, o app ainda fechado.
+- Fale devagar. Se faltar tempo, corte o bloco 6, não o 7.
 
-## Blocos
+---
 
-### 0:00 – 0:30 — Apresentação
+## 1 · Apresentação — 0:00 a 0:25
 
-Diga nome, RA e disciplina. Apresente o aplicativo:
+> Oi, eu sou o Victor dos Santos Araujo, RA 2475553, do curso de Engenharia da
+> Computação. Esse é o meu projeto da disciplina de Desenvolvimento para
+> Dispositivos Móveis: um aplicativo Android chamado CasaEmOrdem.
 
-> O CasaEmOrdem é um aplicativo Android para organizar tarefas domésticas.
-> O problema que ele resolve é que tarefa de casa não tem hora marcada: cada
-> uma se repete em um ritmo diferente, então ela passa despercebida até virar
-> acúmulo. O aplicativo responde uma pergunta só — o que precisa ser feito
-> hoje — e deixa registrar a conclusão em um toque.
+**Tela:** a inicial do Android, com o ícone do app à vista.
 
-### 0:30 – 1:00 — Funcionalidades, em resumo
+## 2 · Tema e objetivo — 0:25 a 0:55
 
-Sem mostrar a tela ainda, ou já abrindo o aplicativo: painel do dia, check-in
-de conclusão, cadastro de tarefas e de ambientes, cinco frequências de
-repetição e histórico de execuções. Tudo offline, sem login, sem internet e
-sem nenhuma permissão do sistema; os dados ficam em um SQLite no aparelho.
+> O tema é organização de tarefas domésticas. O problema é que tarefa de casa
+> não tem hora marcada, e cada uma se repete num ritmo diferente: a louça é
+> todo dia, o banheiro é toda semana, a geladeira é uma vez por mês. Aí é fácil
+> perder a conta e deixar acumular.
+>
+> O objetivo do aplicativo é responder uma pergunta só, todo dia: o que precisa
+> ser feito hoje. E deixar marcar que já foi feito com um toque. Ele funciona
+> inteiro offline, sem login, sem internet e sem pedir nenhuma permissão —
+> os dados ficam em um banco SQLite dentro do próprio aparelho.
 
-### 1:00 – 1:45 — Painel do dia
+**Tela:** abra o aplicativo enquanto fala a segunda parte.
 
-1. Abra o aplicativo pelo ícone.
-2. Mostre a lista do dia, com as atrasadas no topo, e o contador de progresso.
-3. Marque uma tarefa como concluída — o progresso muda na hora.
-4. Desmarque a mesma tarefa para mostrar que dá para desfazer no mesmo dia.
+## 3 · Painel do dia — 0:55 a 1:40
 
-### 1:45 – 2:45 — Cadastro, validação e edição
+> Essa é a tela inicial, o painel de hoje. Ele lista só o que está pendente,
+> com as tarefas atrasadas no topo, e mostra o progresso do dia aqui em cima.
 
-1. Toque no botão flutuante de nova tarefa.
-2. Tente salvar com o nome vazio → mostre o erro no campo.
-3. Digite um nome que já existe no mesmo ambiente → mostre o aviso de repetido.
-4. Preencha nome, ambiente e frequência e salve. A tarefa aparece na lista.
-5. Toque nela de novo para abrir a edição: mostre o histórico de execuções e o
-   botão de excluir, com a confirmação.
+*(marque uma tarefa)*
 
-### 2:45 – 3:45 — Ambientes
+> Quando eu marco como concluída, o aplicativo grava a data de hoje, a tarefa
+> sai da lista de pendentes e o contador atualiza na hora.
 
-1. Vá para a aba **Ambientes** pela barra inferior.
-2. Mostre os cômodos com o total de tarefas e quantas estão pendentes.
-3. Entre em um ambiente e mostre as tarefas dele.
-4. Crie um ambiente novo.
-5. Renomeie um ambiente existente e mostre que o nome mudou também nas tarefas.
-6. Tente excluir um ambiente que tem tarefas → mostre o bloqueio.
+*(desmarque a mesma tarefa)*
 
-### 3:45 – 4:15 — Recorrência
+> E se eu marquei por engano, desmarcar no mesmo dia desfaz o registro.
 
-Explique, com a tela do painel à vista:
+**Tela:** 1. mostre a lista e o contador · 2. marque uma tarefa · 3. desmarque.
 
-> Cada tarefa tem uma frequência: pontual, diária, semanal, quinzenal ou
-> mensal. O aplicativo guarda a data da última execução e compara em dias
-> inteiros, não em horas. Quando passa o intervalo, a tarefa volta sozinha
-> para o painel; se passou do prazo, ela aparece como atrasada, no topo.
+## 4 · Cadastro, validação e histórico — 1:40 a 2:40
 
-### 4:15 – 5:00 — Considerações finais
+> Para criar uma tarefa, uso esse botão. Ela tem nome, o ambiente da casa a que
+> pertence e a frequência de repetição.
 
-O que foi entregue: sete funcionalidades, banco local com três tabelas
-(ambiente, tarefa e execução), quatro telas integradas, interface em Material
-Design 3 e dez testes unitários sobre a regra de recorrência.
+*(toque em Salvar com o nome vazio)*
 
-O que ficou de fora, e por quê: notificações, backup e sincronização, e
-intervalo de repetição personalizado — todos fora do escopo para manter o
-aplicativo simples dentro do prazo das entregas.
+> Os formulários são validados antes de gravar qualquer coisa no banco. Vazio
+> ele não aceita.
 
-Encerre com o endereço do repositório: github.com/VictorArxujo/CasaEmOrdem
+*(digite um nome que já existe no mesmo ambiente, ex.: "Lavar a louça" na Cozinha)*
+
+> Nome repetido dentro do mesmo ambiente também não, para não duplicar tarefa.
+
+*(corrija o nome, escolha ambiente e frequência, salve)*
+
+> Salvando, ela já aparece na lista.
+
+*(abra a tarefa de novo)*
+
+> Tocando na tarefa eu abro a edição. Aqui dá para alterar, excluir com
+> confirmação, e ver o histórico: todas as vezes que ela foi concluída.
+
+**Tela:** 1. botão *Nova tarefa* · 2. salvar vazio · 3. nome repetido ·
+4. preencher e salvar · 5. abrir a tarefa e mostrar o histórico.
+
+## 5 · Ambientes — 2:40 a 3:35
+
+> A segunda tela é a de ambientes, os cômodos da casa. Cada um mostra quantas
+> tarefas tem e quantas estão pendentes.
+
+*(entre em um ambiente)*
+
+> Entrando no cômodo, vejo todas as tarefas dele, inclusive as que ainda não
+> venceram e por isso não estão no painel de hoje.
+
+*(volte, crie um ambiente novo)*
+
+> Os ambientes também são um cadastro completo: dá para criar,
+
+*(renomeie um ambiente que tenha tarefas)*
+
+> renomear — e, quando eu renomeio, o nome muda junto nas tarefas daquele
+> cômodo —
+
+*(tente excluir um ambiente com tarefas)*
+
+> e excluir. Mas excluir só é liberado se o ambiente estiver vazio, para não
+> deixar tarefa órfã.
+
+**Tela:** 1. aba *Ambientes* pela barra inferior · 2. entrar em um cômodo ·
+3. criar · 4. renomear · 5. tentar excluir um com tarefas.
+
+## 6 · Recorrência — 3:35 a 4:05
+
+> O que faz a tarefa voltar sozinha é a frequência. São cinco: pontual, que não
+> se repete, diária, semanal, quinzenal e mensal. O aplicativo guarda a data da
+> última execução e compara em dias inteiros, não em horas — então concluir
+> quase meia-noite e abrir o app depois da meia-noite não conta como um dia.
+> Passou o intervalo, a tarefa volta para o painel; passou do prazo, ela
+> aparece como atrasada, destacada e no topo.
+
+**Tela:** o painel, mostrando uma tarefa atrasada se você preparou isso.
+
+## 7 · Considerações finais — 4:05 a 5:00
+
+> Resumindo o que foi entregue: sete funcionalidades, banco local com três
+> tabelas — ambiente, tarefa e execução —, quatro telas integradas, interface
+> em Material Design 3 e dez testes unitários sobre a regra de recorrência, que
+> é a parte onde um erro passaria despercebido na tela.
+>
+> O que ficou de fora, e foi escolha minha para manter o escopo: notificações,
+> porque é preciso abrir o app para ver o painel; backup ou sincronização, os
+> dados vivem só no aparelho; e intervalo personalizado, tipo "a cada dez
+> dias" — as cinco frequências cobrem os casos comuns.
+>
+> O código está no GitHub, em github.com/VictorArxujo/CasaEmOrdem. Obrigado.
+
+**Tela:** pode ficar no painel do app ou mostrar o repositório.
