@@ -12,11 +12,30 @@ android {
         targetSdk 35
         versionCode 4
         versionName "1.0"
+
+        // Liga a carga de dados de demonstracao; so o buildType "demo" sobrescreve.
+        buildConfigField "boolean", "DADOS_DEMO", "false"
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {
+        debug {
+        }
+
         release {
             minifyEnabled false
+        }
+
+        // Build so para a apresentacao: mesmo codigo, carga inicial com todos
+        // os cenarios ja montados (atrasadas, concluida hoje, historico,
+        // ambiente vazio e tarefa fora do painel do dia).
+        demo {
+            initWith debug
+            versionNameSuffix "-demo"
+            buildConfigField "boolean", "DADOS_DEMO", "true"
         }
     }
 
